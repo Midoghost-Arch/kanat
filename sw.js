@@ -1,5 +1,5 @@
 /* الكانات — service worker: يفتح أوفلاين ويجيب أي تحديث أول ما النت يبقى موجود */
-const CACHE = 'kanat-2026-12-14c';
+const CACHE = 'kanat-2026-12-14d';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
