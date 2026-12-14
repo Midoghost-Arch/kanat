@@ -223,7 +223,7 @@
     var totLen = nSt * len / 100, totW = nSt * w1;
     var fb = faceBars(N, a, b);
 
-    $('sum').innerHTML = 'طول حديدة الكانة<b>' + f(len, 0) + '<span style="font-size:12px"> سم</span></b>';
+    $('sum').innerHTML = '<span>طول حديدة الكانة</span><b>' + f(len, 0) + '<span class="u">سم</span></b>';
     draw(v, fb);
     var h = '';
     h += step('القطاع الصافي داخل الكانة', '(' + f(a, 0) + ' − 2×' + f(c, 1) + ') × (' + f(b, 0) + ' − 2×' + f(c, 1) + ')', f(wa, 1) + ' × ' + f(wb, 1) + ' سم');
