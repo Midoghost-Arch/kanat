@@ -266,21 +266,18 @@
     var sS = Math.max(0, Math.round(v.sS || 0)), sW = Math.max(0, Math.round(v.sW || 0)), q;
     for (q = 1; q <= sS; q++) {
       var yy = inset + (v.b - 2 * inset) * q / (sS + 1);
-      addIf(inset, yy); addIf(v.a - inset, yy);
+      add(inset, yy); add(v.a - inset, yy);
     }
     for (q = 1; q <= sW; q++) {
       var xx = inset + (v.a - 2 * inset) * q / (sW + 1);
-      addIf(xx, inset); addIf(xx, v.b - inset);
+      add(xx, inset); add(xx, v.b - inset);
     }
-    var need = Math.round(v.N) - bars.length, gi, cand = [], tt;
-    for (gi = 1; gi < 40; gi++) {
-      tt = gi / 40;
-      cand.push([inset + (v.a - 2 * inset) * tt, inset]);
-      cand.push([inset + (v.a - 2 * inset) * (1 - tt), v.b - inset]);
-      cand.push([inset, inset + (v.b - 2 * inset) * tt]);
-      cand.push([v.a - inset, inset + (v.b - 2 * inset) * (1 - tt)]);
+    var need = Math.round(v.N) - bars.length, nTop, nBot, t3;
+    if (need > 0) {
+      nTop = Math.ceil(need / 2); nBot = need - nTop;
+      for (q = 1; q <= nTop; q++) { t3 = q / (nTop + 1); addIf(inset + (v.a - 2 * inset) * t3, inset); }
+      for (q = 1; q <= nBot; q++) { t3 = q / (nBot + 1); addIf(inset + (v.a - 2 * inset) * t3, v.b - inset); }
     }
-    for (gi = 0; gi < cand.length && need > 0; gi++) { if (addIf(cand[gi][0], cand[gi][1])) need--; }
     for (j = 0; j < bars.length; j++) {
       h += '<circle cx="' + X(bars[j][0]) + '" cy="' + Y(bars[j][1]) + '" r="' + r + '" fill="#0f1f1a"/>';
     }
