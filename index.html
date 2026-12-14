@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الكانات</title>
+<meta name="theme-color" content="#00a86b">
+<meta name="description" content="الكانات: شكل الكانة وتوزيع الأسياخ على قطاع العمود وطول حديدة الكانة ووزنها بالخطوات.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الكانات">
+<style>
+
+  :root{--green:#00a86b;--green-d:#008a57;--green-l:#e7f7f0;--ink:#0f1f1a;--muted:#6b7d76;--line:#e7ecea;--bg:#f4f7f5;--red:#b3261e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    height:100dvh;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%}
+  #app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:8px 12px 0}
+  header{display:flex;align-items:center;gap:9px;padding:4px 2px 9px;flex:0 0 auto}
+  header .mark{width:30px;height:30px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+  header h1{font-size:17.5px;margin:0;font-weight:800;letter-spacing:-.2px}
+  header .back{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--green-d);
+    font-size:19px;font-weight:800;line-height:1;padding:0 0 2px;cursor:pointer}
+  .view{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  .scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 0 calc(88px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .card .grow{flex:1 1 auto;min-width:0}
+  .card .nm{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .mt{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:3px}
+  .card .tot{font-size:16px;font-weight:800;color:var(--green-d);white-space:nowrap}
+  .card .tot .u{font-size:11px;font-weight:800;color:var(--muted);margin-inline-start:3px}
+  .card .del{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#8b9a94;
+    font-size:12px;font-weight:800;font-family:inherit;padding:0;line-height:1}
+  .card .del:active{background:#ffe2e2;color:var(--red);border-color:#f6dcdc}
+  .bar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline-start:50%;transform:translateX(50%);
+    width:min(496px,calc(100% - 24px));display:flex;gap:8px;z-index:30}
+  .bar button{height:50px;border-radius:15px;border:0;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:0 8px}
+  .bar .prim{flex:1 1 auto;background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(0,168,107,.3)}
+  .bar .ghost{flex:0 0 34%;background:#fff;color:var(--green-d);border:1.5px solid #cfe9dd;box-shadow:0 4px 14px rgba(15,31,26,.08)}
+  .bar .ghost:active{background:var(--green-l)}
+  .bar.slim .ghost{flex:0 0 30%;font-size:14px}
+  .items{max-height:200px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 9px 3px;margin-bottom:10px;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.15));
+    mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.15))}
+  .items .grp{font-size:10.5px;font-weight:800;color:var(--muted);margin:2px 2px 7px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+  .chips button{flex:1 1 30%;height:34px;border-radius:11px;border:2px solid var(--line);background:#fff;color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:800;padding:0 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .seg3{display:flex;gap:5px;background:#f1f5f3;border-radius:12px;padding:4px;margin-bottom:10px}
+  .seg3 button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font-family:inherit;font-size:13.5px;font-weight:800;
+    color:var(--muted);padding:0;cursor:pointer}
+  .seg3 button.on{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(0,168,107,.25)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .fields .full{grid-column:1 / -1}
+  .fl{position:relative;background:#fff;border:2px solid var(--line);border-radius:12px;padding:5px 9px 4px;padding-inline-end:26px}
+  .fl:focus-within{border-color:var(--green);background:var(--green-l)}
+  .fl>span{display:block;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fl input{width:100%;border:0;background:transparent;font-family:inherit;font-size:19px;font-weight:800;color:var(--ink);
+    padding:2px 0;direction:ltr;text-align:right;outline:none;min-width:0}
+  .fl .x{position:absolute;inset-inline-end:3px;top:3px;width:21px;height:21px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:#8b9a94;font-size:11px;font-weight:800;font-family:inherit;display:grid;place-items:center;padding:0;line-height:1;cursor:pointer}
+  .lbl{font-size:11px;font-weight:800;color:var(--muted);margin:0 2px 6px}
+  .res{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:9px;background:var(--green-l);border-radius:12px;padding:7px 12px}
+  .res>span{font-size:12px;font-weight:800;color:var(--green-d);white-space:nowrap}
+  .res b{font-size:26px;font-weight:800;color:var(--green-d);letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res b .u{font-size:12.5px;font-weight:800;color:#3d5a4f;margin-inline-start:4px;letter-spacing:0}
+  .note{margin:6px 2px 0;font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+  .tbl{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl .hd,.tbl .rw{display:flex;align-items:center;gap:3px;padding:9px 8px;border-bottom:1px solid var(--line)}
+  .tbl .hd{background:var(--green-l);color:var(--green-d);font-size:10.5px;font-weight:800}
+  .tbl .rw:last-child{border-bottom:0}
+  .tbl .rw{cursor:pointer}
+  .tbl .nm{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tbl .q{flex:0 0 78px;font-size:11.5px;font-weight:800;color:#3d5a4f;text-align:center;white-space:nowrap}
+  .tbl .pr{flex:0 0 58px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+  .tbl .tt{flex:0 0 66px;font-size:12.5px;font-weight:800;text-align:center;white-space:nowrap}
+  .tbl .del{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#8b9a94;
+    font-size:11px;font-weight:800;font-family:inherit;padding:0;line-height:1}
+  .sum{margin-top:10px;background:#fff;border:1px solid #cfe9dd;border-radius:14px;padding:12px 13px;display:flex;align-items:baseline;justify-content:space-between}
+  .sum>span{font-size:13px;font-weight:800;color:var(--muted)}
+  .sum b{font-size:26px;font-weight:800;color:var(--green-d);letter-spacing:-.5px}
+  .sum b .u{font-size:12px;font-weight:800;color:#3d5a4f;margin-inline-start:4px;letter-spacing:0}
+  .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:800;padding:26px 10px}
+  .modal{position:fixed;inset:0;background:rgba(15,31,26,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+  .sheet{width:min(496px,100%);background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:2px 4px 10px;font-size:15px;font-weight:800}
+  .sheet .row{display:flex;gap:8px;margin-top:8px}
+  .sheet .row button{flex:1;height:46px;border-radius:13px;border:1.5px solid #cfe9dd;background:#fff;color:var(--green-d);
+    font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .sheet .row button.p{background:var(--green);border-color:var(--green);color:#fff}
+  .sheet input{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:17px;font-weight:800;
+    color:var(--ink);outline:none;background:#fbfdfc}
+  .sheet input:focus{border-color:var(--green);background:var(--green-l)}
+  .hidden{display:none!important}
+  @media print{
+    body{background:#fff;height:auto;overflow:visible}
+    #app{max-width:none;height:auto;padding:0}
+    header,.bar,.modal,.card .del,.tbl .del,.lbl{display:none!important}
+    .scroll{overflow:visible;padding:0}
+    .tbl,.sum{border-color:#bbb;border-radius:8px}
+    .tbl .hd{background:#eee;color:#000}
+    .view{display:block!important}
+    #v-home,#v-survey{display:none!important}
+    #v-table{display:block!important}
+    #tProj{display:block!important;color:#000;font-weight:800;font-size:19px;margin:0 0 10px}
+    .tbl .rw{page-break-inside:avoid}
+  }
+
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:7px}
+  .step .t{font-size:13px;font-weight:800}
+  .step .f{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:5px;line-height:1.7}
+  .step .r{font-size:15px;font-weight:800;color:var(--green-d);margin-top:5px}
+  .step.big{background:var(--green-l);border-color:#cfe9dd}
+  .step.big .r{font-size:20px}
+  .fl .u{font-size:10px;font-weight:800;color:var(--muted);display:block;margin-top:1px}
+  .svgbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:9px}
+  .svgbox svg{display:block;width:100%;height:auto}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span class="mark">ك</span><h1>الكانات</h1></header>
+  <div class="view"><div class="scroll" id="scroll">
+     <div id="sum"></div>
+     <div class="svgbox" id="draw"></div>
+     <p class="lbl">المدخلات — عدّل أي رقم</p>
+     <div class="fields" id="inputs"></div>
+     <p class="lbl" style="margin-top:12px">الخطوات واحدة واحدة</p>
+     <div id="steps"></div>
+     <p class="note">الغطاء ومعامل الأوشاش أرقام متعارف عليها (افتراضي) — غيّرها زي ما تحب.</p>
+  </div></div>
+</div>
+<script>
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  function num(x){ var n = parseFloat(String(x).replace(/[^0-9.\-]/g,'')); return isFinite(n) ? n : 0; }
+  function f(x, d){ if(!isFinite(x)) return '—'; d = (d==null?2:d);
+    var s = x.toFixed(d), p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.'); }
+
+  var IN = [
+    {k:'a',  l:'عرض العمود', u:'سم', d:'40'},
+    {k:'b',  l:'طول العمود', u:'سم', d:'50'},
+    {k:'N',  l:'عدد الأسياخ', u:'عدد', d:'12'},
+    {k:'c',  l:'الغطاء الخرساني', u:'سم', d:'2.5', note:'افتراضي'},
+    {k:'d',  l:'قطر سيخ الكانة', u:'مم', d:'8'},
+    {k:'k',  l:'الأوشاش × القطر', u:'مرة', d:'10', note:'افتراضي'},
+    {k:'Lc', l:'ارتفاع العمود', u:'م', d:'3.00'},
+    {k:'sp', l:'مسافة الكانات', u:'سم', d:'15', note:'افتراضي'}
+  ];
+
+  function buildInputs() {
+    var h = '', i, x;
+    for (i = 0; i < IN.length; i++) {
+      x = IN[i];
+      h += '<div class="fl"><span>' + x.l + (x.note ? ' <b style="color:#8b9a94;font-weight:800">(' + x.note + ')</b>' : '') + '</span>'
+        + '<input data-k="' + x.k + '" aria-label="' + x.l + '" inputmode="decimal" type="text" value="' + x.d + '">'
+        + '<span class="u">' + x.u + '</span></div>';
+    }
+    $('inputs').innerHTML = h;
+  }
+
+  function step(t, fml, res, big) {
+    return '<div class="step' + (big ? ' big' : '') + '"><div class="t">' + t + '</div>'
+      + (fml ? '<div class="f">' + fml + '</div>' : '') + '<div class="r">' + res + '</div></div>';
+  }
+
+  function faceBars(N, a, b) {
+    var rem = Math.max(0, N - 4), base = Math.floor(rem / 4), extra = rem - base * 4;
+    var faces = ['top', 'bottom', 'right', 'left'];
+    if (b > a) faces = ['right', 'left', 'top', 'bottom'];
+    var out = { top: base, bottom: base, right: base, left: base };
+    for (var i = 0; i < extra; i++) out[faces[i % 4]] += 1;
+    return out;
+  }
+
+  function draw(v, fb) {
+    var a = v.a, b = v.b, c = v.c, N = v.N;
+    var W = 330, H = 360, pad = 52;
+    var s = Math.min((W - pad * 2) / Math.max(a, 1), (H - pad * 2) / Math.max(b, 1));
+    function X(cm) { return pad + cm * s; }
+    function Y(cm) { return H - pad - cm * s; }
+    var inset = c + v.d / 20; /* نصف قطر سيخ الكانة بالسنتيمتر */
+    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Tahoma,sans-serif">';
+    h += '<rect x="' + X(0) + '" y="' + Y(b) + '" width="' + (a * s) + '" height="' + (b * s) + '" fill="#f4f7f5" stroke="#cfd9d4" stroke-width="1.5"/>';
+    h += '<rect x="' + X(c) + '" y="' + Y(b - c) + '" width="' + ((a - 2 * c) * s) + '" height="' + ((b - 2 * c) * s) + '" fill="none" stroke="#00a86b" stroke-width="3.5" rx="' + (2.5 * s) + '"/>';
+    var i, r = Math.max(3.2, Math.min(7, v.d / 20 * s * 1.6));
+    function dot(x, y) { return '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + r + '" fill="#0f1f1a"/>'; }
+    h += dot(inset, inset) + dot(a - inset, inset) + dot(a - inset, b - inset) + dot(inset, b - inset);
+    var n;
+    for (n = 1; n <= fb.top; n++) h += dot(inset + (a - 2 * inset) * n / (fb.top + 1), inset);
+    for (n = 1; n <= fb.bottom; n++) h += dot(inset + (a - 2 * inset) * n / (fb.bottom + 1), b - inset);
+    for (n = 1; n <= fb.right; n++) h += dot(a - inset, inset + (b - 2 * inset) * n / (fb.right + 1));
+    for (n = 1; n <= fb.left; n++) h += dot(inset, inset + (b - 2 * inset) * n / (fb.left + 1));
+    h += '<text x="' + X(a / 2) + '" y="' + (Y(b) - 22) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#0f1f1a">' + f(a, 0) + ' سم</text>';
+    h += '<text x="' + (X(a) + 26) + '" y="' + (Y(b / 2) + 5) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#0f1f1a">' + f(b, 0) + ' سم</text>';
+    h += '<text x="' + X(a / 2) + '" y="' + (Y(0) + 34) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6b7d76">' + f(N, 0) + ' سيخ — الغطاء ' + f(c, 1) + ' سم — كانة قطر ' + f(v.d, 0) + ' مم</text>';
+    h += '</svg>';
+    $('draw').innerHTML = h;
+  }
+
+  function calc() {
+    var v = {}, i, el, ins = $('inputs').querySelectorAll('input');
+    for (i = 0; i < ins.length; i++) { el = ins[i]; v[el.dataset.k] = num(el.value); }
+    var a = v.a, b = v.b, c = v.c, d = v.d, k = v.k, N = Math.max(4, Math.round(v.N || 4)),
+        Lc = v.Lc, sp = v.sp;
+    if (!a || !b || !c || !d) { $('sum').innerHTML = '<span>املا الأرقام الأول</span>'; $('steps').innerHTML = ''; $('draw').innerHTML = ''; return; }
+
+    var wa = a - 2 * c, wb = b - 2 * c;
+    var per = 2 * (wa + wb);
+    var hooks = 2 * (k * d / 10);
+    var len = per + hooks;
+    var kgm = d * d / 162;
+    var w1 = len / 100 * kgm;
+    var nSt = (Lc > 0 && sp > 0) ? Math.floor(Lc * 100 / sp) + 1 : 0;
+    var totLen = nSt * len / 100, totW = nSt * w1;
+    var fb = faceBars(N, a, b);
+
+    $('sum').innerHTML = 'طول حديدة الكانة<b>' + f(len, 0) + '<span style="font-size:12px"> سم</span></b>';
+    draw(v, fb);
+    var h = '';
+    h += step('القطاع الصافي داخل الكانة', '(' + f(a, 0) + ' − 2×' + f(c, 1) + ') × (' + f(b, 0) + ' − 2×' + f(c, 1) + ')', f(wa, 1) + ' × ' + f(wb, 1) + ' سم');
+    h += step('محيط الكانة', '2 × (' + f(wa, 1) + ' + ' + f(wb, 1) + ')', f(per, 1) + ' سم');
+    h += step('الأوشاش', '2 × (' + f(k, 0) + ' × ' + f(d, 0) + ' مم) = 2 × ' + f(k * d / 10, 1) + ' سم', f(hooks, 1) + ' سم');
+    h += step('طول حديدة الكانة', f(per, 1) + ' + ' + f(hooks, 1), f(len, 1) + ' سم = ' + f(len / 100, 2) + ' م', true);
+    h += step('وزن الكانة', '(' + f(d, 0) + '² ÷ 162) × ' + f(len / 100, 2) + ' م = ' + f(kgm, 3) + ' كجم/م × ' + f(len / 100, 2), f(w1, 2) + ' كجم');
+    h += step('توزيع الأسياخ', '4 أركان + ' + f(N - 4, 0) + ' موزعة على الأوش: فوق ' + f(fb.top, 0) + '، تحت ' + f(fb.bottom, 0) + '، يمين ' + f(fb.right, 0) + '، شمال ' + f(fb.left, 0) + ' (بين الأركان)', 'كل وش فيه ' + f(fb.top + 2, 0) + ' أسياخ بالركنين');
+    if (nSt) {
+      h += step('عدد الكانات', '(' + f(Lc, 2) + ' م ÷ ' + f(sp, 1) + ' سم) + 1', f(nSt, 0) + ' كانة');
+      h += step('إجمالي الكانات', f(nSt, 0) + ' × ' + f(len / 100, 2) + ' م', f(totLen, 2) + ' م — ' + f(totW, 1) + ' كجم');
+    }
+    $('steps').innerHTML = h;
+  }
+
+  buildInputs();
+
+  window.__calc = calc;
+  document.addEventListener('input', calc);
+  calc();
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+})();
+</script>
+</body>
+</html>
