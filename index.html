@@ -128,7 +128,7 @@
 </head>
 <body>
 <div id="app">
-  <header><span class="mark">ك</span><h1>الكانات</h1></header>
+  <header><span class="mark">ك</span><h1>الكانات</h1><button class="instbtn hidden" id="instBtn">ثبّت التطبيق</button></header>
   <div class="view"><div class="scroll" id="scroll">
      <div class="sum" id="sum"></div>
      <div class="svgbox" id="draw"></div>
@@ -322,7 +322,7 @@
   buildInputs();
 
 
-  var installEvt = null, instBtn = $('instBtn');
+  var installEvt = null, instBtn = $('instBtn') || document.createElement('button');
   function standalone() { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } }
   function toast(msg) {
     var d = document.createElement('div');
