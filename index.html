@@ -138,7 +138,7 @@
      <div class="fields" id="inputs"></div>
      <p class="lbl" style="margin-top:12px">الخطوات واحدة واحدة</p>
      <div id="steps"></div>
-     <p class="note">الغطاء ومعامل الأوشاش أرقام متعارف عليها (افتراضي) — غيّرها زي ما تحب. كل فرع بيتحسب بطول الضلع اللي بيقطعه + أوشاشه.</p>
+     <p class="note">الغطاء والقفالين أرقام متعارف عليها (افتراضي) — غيّرها زي ما تحب. كل فرع بيتحسب بطول الضلع اللي بيقطعه + القفالين. وتقدر تحدّد كام سيخ في الجنب وكام في الوش.</p>
 
   </div></div>
 </div>
@@ -151,11 +151,11 @@
     var s = x.toFixed(d), p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return p.join('.'); }
   var TYPES = [
-    {k:'عادية',  nA:0, nB:0, note:'كانة مقفولة حوالين العمود'},
-    {k:'صليبة',  nA:1, nB:1, note:'كانة خارجية + فرعين متقاطعين (صليب)'},
-    {k:'مربعة',  nA:1, nB:2, note:'كانة خارجية + 3 فروع تقسّم القطاع مربعات'},
-    {k:'دوران',  nA:0, nB:0, spiral:true, note:'كانة حلزونية مستمرة بطول العمود'},
-    {k:'حجاب',   nA:1, nB:0, note:'كانة خارجية + فرع واحد بيقسم القطاع نصين'}
+    {k:'عادية',  nf:0, note:'كانة مقفولة حوالين العمود'},
+    {k:'صليبة',  nf:2, note:'فرعين متقاطعين — صليب في النص'},
+    {k:'مربعة',  nf:3, note:'٣ فروع تقسّم القطاع بيوت'},
+    {k:'دوران',  nf:0, spiral:true, note:'كانة حلزونية مستمرة بطول العمود'},
+    {k:'حجاب',   nf:1, note:'فرع واحد بيقسم القطاع نصين'}
   ];
   var st = { type: 0 };
   var BASE_IN = [
@@ -163,10 +163,13 @@
     {k:'b',  l:'طول العمود', u:'سم', d:'50'},
     {k:'c',  l:'الغطاء الخرساني', u:'سم', d:'2.5', note:'افتراضي'},
     {k:'d',  l:'قطر سيخ الكانة', u:'مم', d:'8'},
-    {k:'k',  l:'الأوشاش × القطر', u:'مرة', d:'10', note:'افتراضي'},
+    {k:'q1', l:'قفال 1', u:'سم', d:'10', note:'افتراضي'},
+    {k:'q2', l:'قفال 2', u:'سم', d:'10', note:'افتراضي'},
     {k:'N',  l:'عدد الأسياخ', u:'عدد', d:'12'},
     {k:'Lc', l:'ارتفاع العمود', u:'م', d:'3.00'},
-    {k:'sp', l:'مسافة الكانات', u:'سم', d:'15', note:'افتراضي'}
+    {k:'sp', l:'مسافة الكانات', u:'سم', d:'15', note:'افتراضي'},
+    {k:'sS', l:'أسياخ في الجنب', u:'لكل جنب', d:'0'},
+    {k:'sW', l:'أسياخ في الوش', u:'لكل وش', d:'0'}
   ];
   var vals = {};
   function typeNow() { return TYPES[st.type]; }
@@ -181,7 +184,7 @@
       bs[i].addEventListener('click', function () {
         st.type = parseInt(this.dataset.t, 10);
         var t = typeNow();
-        vals.nA = t.nA; vals.nB = t.nB;
+        vals.nf = t.nf;
         renderTypes(); buildInputs(); calc();
       });
     }
@@ -189,8 +192,7 @@
   function buildInputs() {
     var list = BASE_IN.slice(), t = typeNow(), i, x, v, h = '';
     if (!t.spiral) {
-      list.push({k:'nA', l:'فروع على العرض', u:'فرع', d:String(t.nA)});
-      list.push({k:'nB', l:'فروع على الطول', u:'فرع', d:String(t.nB)});
+      list.splice(7, 0, {k:'nf', l:'عدد الفروع', u:'فرع', d:String(t.nf), note:t.nf ? 'افتراضي ' + t.nf : 'افتراضي'});
     }
     for (i = 0; i < list.length; i++) {
       x = list[i];
@@ -250,15 +252,35 @@
     }
     var bars = [], r = Math.max(3.2, Math.min(7, v.d / 20 * s * 1.6)), j;
     function add(x, y) { bars.push([x, y]); }
-    add(inset, inset); add(v.a - inset, inset); add(v.a - inset, v.b - inset); add(inset, v.b - inset);
-    for (j = 0; j < tie.h.length; j++) { add(inset, tie.h[j]); add(v.a - inset, tie.h[j]); }
-    for (j = 0; j < tie.v.length; j++) { add(tie.v[j], inset); add(tie.v[j], v.b - inset); }
-    var extra = Math.round(v.N) - bars.length, tt;
-    for (j = 0; extra > 0 && j < extra; j++) {
-      tt = (j + 1) / (extra + 1);
-      if (j % 2 === 0) add(inset + (v.a - 2 * inset) * tt, inset);
-      else add(inset + (v.a - 2 * inset) * tt, v.b - inset);
+    function near(x, y) {
+      var i;
+      for (i = 0; i < bars.length; i++) {
+        if (Math.abs(bars[i][0] - x) < 1.8 && Math.abs(bars[i][1] - y) < 1.8) return true;
+      }
+      return false;
     }
+    function addIf(x, y) { if (near(x, y)) return false; add(x, y); return true; }
+    add(inset, inset); add(v.a - inset, inset); add(v.a - inset, v.b - inset); add(inset, v.b - inset);
+    for (j = 0; j < tie.h.length; j++) { addIf(inset, tie.h[j]); addIf(v.a - inset, tie.h[j]); }
+    for (j = 0; j < tie.v.length; j++) { addIf(tie.v[j], inset); addIf(tie.v[j], v.b - inset); }
+    var sS = Math.max(0, Math.round(v.sS || 0)), sW = Math.max(0, Math.round(v.sW || 0)), q;
+    for (q = 1; q <= sS; q++) {
+      var yy = inset + (v.b - 2 * inset) * q / (sS + 1);
+      addIf(inset, yy); addIf(v.a - inset, yy);
+    }
+    for (q = 1; q <= sW; q++) {
+      var xx = inset + (v.a - 2 * inset) * q / (sW + 1);
+      addIf(xx, inset); addIf(xx, v.b - inset);
+    }
+    var need = Math.round(v.N) - bars.length, gi, cand = [], tt;
+    for (gi = 1; gi < 40; gi++) {
+      tt = gi / 40;
+      cand.push([inset + (v.a - 2 * inset) * tt, inset]);
+      cand.push([inset + (v.a - 2 * inset) * (1 - tt), v.b - inset]);
+      cand.push([inset, inset + (v.b - 2 * inset) * tt]);
+      cand.push([v.a - inset, inset + (v.b - 2 * inset) * (1 - tt)]);
+    }
+    for (gi = 0; gi < cand.length && need > 0; gi++) { if (addIf(cand[gi][0], cand[gi][1])) need--; }
     for (j = 0; j < bars.length; j++) {
       h += '<circle cx="' + X(bars[j][0]) + '" cy="' + Y(bars[j][1]) + '" r="' + r + '" fill="#0f1f1a"/>';
     }
@@ -271,40 +293,44 @@
   }
   function calc() {
     var v = readVals(), t = typeNow();
-    var a = v.a, b = v.b, c = v.c, d = v.d, k = v.k, N = Math.max(4, Math.round(v.N || 4)),
-        Lc = v.Lc, sp = v.sp, nA = Math.max(0, Math.round(v.nA || 0)), nB = Math.max(0, Math.round(v.nB || 0));
+    var a = v.a, b = v.b, c = v.c, d = v.d, q1 = v.q1, q2 = v.q2,
+        N = Math.max(4, Math.round(v.N || 4)), Lc = v.Lc, sp = v.sp,
+        nf = Math.max(0, Math.round(v.nf || 0)), nA = Math.ceil(nf / 2), nB = nf - nA,
+        sS = Math.max(0, Math.round(v.sS || 0)), sW = Math.max(0, Math.round(v.sW || 0));
     if (!a || !b || !c || !d) { $('sum').innerHTML = '<span>املا الأرقام الأول</span>'; $('steps').innerHTML = ''; $('draw').innerHTML = ''; return; }
     var wa = a - 2 * c, wb = b - 2 * c;
     var per = 2 * (wa + wb);
-    var hook = k * d / 10;
+    var hq = q1 + q2;
     var kgm = d * d / 162;
     var tp = tiesPos({a:a,b:b,c:c,d:d}, wa, wb, nA, nB);
-    var nBars = draw({a:a,b:b,c:c,d:d,N:N}, t, tp);
+    var nBars = draw({a:a,b:b,c:c,d:d,N:N,sS:sS,sW:sW}, t, tp);
     var h = '', len, turns = 0, totalLen = 0, w1 = 0, wTot = 0, nSt = 0, legs = 2;
+    var qstep = step('القفالين', 'قفال ' + f(q1, 1) + ' + قفال ' + f(q2, 1), f(hq, 1) + ' سم');
     if (t.spiral) {
       turns = (Lc > 0 && sp > 0) ? Math.round(Lc * 100 / sp) : 0;
-      totalLen = turns * per + 2 * hook;
+      totalLen = turns * per + hq;
       w1 = per / 100 * kgm;
       wTot = totalLen / 100 * kgm;
       $('sum').innerHTML = '<span>طول لفة الكانة</span><b>' + f(per, 0) + '<span class="u">سم</span></b>';
       h += step('محيط اللفة', '2 × (' + f(wa, 1) + ' + ' + f(wb, 1) + ')', f(per, 1) + ' سم');
       h += step('عدد اللفات', 'ارتفاع العمود ÷ مسافة اللفات = ' + f(Lc * 100, 0) + ' ÷ ' + f(sp, 0) + ' سم', f(turns, 0) + ' لفة');
-      h += step('الأوشاش (بداية ونهاية)', '2 × (' + f(k, 0) + ' × ' + f(d, 0) + ' مم) = 2 × ' + f(hook, 1) + ' سم', f(2 * hook, 1) + ' سم');
-      h += step('طول الحديدة الكلي', f(turns, 0) + ' لفة × ' + f(per, 1) + ' + ' + f(2 * hook, 1), f(totalLen, 0) + ' سم = ' + f(totalLen / 100, 2) + ' م', true);
+      h += qstep;
+      h += step('طول الحديدة الكلي', f(turns, 0) + ' لفة × ' + f(per, 1) + ' + ' + f(hq, 1), f(totalLen, 0) + ' سم = ' + f(totalLen / 100, 2) + ' م', true);
       h += step('وزن الكانة', f(per / 100, 2) + ' م × ' + f(kgm, 3) + ' كجم/م', f(w1, 2) + ' كجم للفة — ' + f(wTot, 1) + ' كجم للعمود');
     } else {
-      var tieA = nA * (wa + 2 * hook), tieB = nB * (wb + 2 * hook);
-      len = per + 2 * hook + tieA + tieB;
+      var tieA = nA * (wa + hq), tieB = nB * (wb + hq);
+      len = per + hq + tieA + tieB;
       legs = 2 + 2 * (nA + nB);
       w1 = len / 100 * kgm;
       nSt = (Lc > 0 && sp > 0) ? Math.floor(Lc * 100 / sp) + 1 : 0;
       totalLen = nSt * len; wTot = nSt * w1;
       $('sum').innerHTML = '<span>طول حديدة الكانة</span><b>' + f(len, 0) + '<span class="u">سم</span></b>';
       h += step('الكانة الخارجية', '2 × (' + f(wa, 1) + ' + ' + f(wb, 1) + ')', f(per, 1) + ' سم');
-      h += step('أوشاش الكانة الخارجية', '2 × (' + f(k, 0) + ' × ' + f(d, 0) + ' مم) = 2 × ' + f(hook, 1) + ' سم', f(2 * hook, 1) + ' سم');
-      if (nA) h += step('فروع على العرض (' + nA + ')', nA + ' × (' + f(wa, 1) + ' + 2 × ' + f(hook, 1) + ') = ' + nA + ' × ' + f(wa + 2 * hook, 1), f(tieA, 1) + ' سم');
-      if (nB) h += step('فروع على الطول (' + nB + ')', nB + ' × (' + f(wb, 1) + ' + 2 × ' + f(hook, 1) + ') = ' + nB + ' × ' + f(wb + 2 * hook, 1), f(tieB, 1) + ' سم');
-      h += step('طول الحديدة', f(per, 1) + ' + ' + f(2 * hook, 1) + (nA ? ' + ' + f(tieA, 1) : '') + (nB ? ' + ' + f(tieB, 1) : ''),
+      h += qstep;
+      h += step('عدد الفروع', f(nf, 0) + ' فرع = ' + f(nA, 0) + ' على العرض + ' + f(nB, 0) + ' على الطول → ' + f((nA + 1) * (nB + 1), 0) + ' بيت', f(legs, 0) + ' فرع');
+      if (nA) h += step('فروع على العرض (' + nA + ')', nA + ' × (' + f(wa, 1) + ' + ' + f(hq, 1) + ') = ' + nA + ' × ' + f(wa + hq, 1), f(tieA, 1) + ' سم');
+      if (nB) h += step('فروع على الطول (' + nB + ')', nB + ' × (' + f(wb, 1) + ' + ' + f(hq, 1) + ') = ' + nB + ' × ' + f(wb + hq, 1), f(tieB, 1) + ' سم');
+      h += step('طول الحديدة', f(per, 1) + ' + ' + f(hq, 1) + (nA ? ' + ' + f(tieA, 1) : '') + (nB ? ' + ' + f(tieB, 1) : ''),
         f(len, 1) + ' سم = ' + f(len / 100, 2) + ' م', true);
       h += step('وزن الكانة', '(' + f(d, 0) + '² ÷ 162) × ' + f(len / 100, 2) + ' م = ' + f(kgm, 3) + ' كجم/م × ' + f(len / 100, 2), f(w1, 2) + ' كجم');
       h += step('عدد الفروع في النصف', '2 (جوانب الكانة) + 2 × (' + nA + ' + ' + nB + ')', f(legs, 0) + ' فرع');
@@ -313,7 +339,10 @@
         h += step('إجمالي الكانات', f(nSt, 0) + ' × ' + f(len / 100, 2) + ' م', f(totalLen / 100, 2) + ' م — ' + f(wTot, 1) + ' كجم');
       }
     }
-    if (nBars < N) h += '<p class="note" style="color:#b3261e">الرسمة فيها ' + nBars + ' سيخ — أقل من ' + f(N, 0) + '. زوّد فروع أو قلّل عدد الأسياخ.</p>';
+    var brBars = 2 * (nA + nB), fixed = 4 + brBars + 2 * sS + 2 * sW, left = Math.round(N) - fixed;
+    h += step('توزيع الأسياخ', 'أركان 4 + فروع ' + f(brBars, 0) + ' + جنب ' + f(2 * sS, 0) + ' + وش ' + f(2 * sW, 0) + (left > 0 ? ' + فاضل ' + f(left, 0) : ''),
+      f(nBars, 0) + ' سيخ');
+    if (nBars < N) h += '<p class="note" style="color:#b3261e">الرسمة فيها ' + nBars + ' سيخ — أقل من ' + f(N, 0) + '. قلّل «أسياخ في الجنب» أو «في الوش» أو زوّد عدد الأسياخ.</p>';
     else if (nBars > N) h += '<p class="note" style="color:#b3261e">الرسمة فيها ' + nBars + ' سيخ — أكتر من ' + f(N, 0) + '. قلّل فروع أو زوّد عدد الأسياخ.</p>';
     h += '<p class="note">' + t.k + ': ' + t.note + '.</p>';
     $('steps').innerHTML = h;
