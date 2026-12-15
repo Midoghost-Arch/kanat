@@ -193,6 +193,8 @@
     var list = BASE_IN.slice(), t = typeNow(), i, x, v, h = '';
     if (!t.spiral) {
       list.splice(7, 0, {k:'nf', l:'عدد الفروع', u:'فرع', d:String(t.nf), note:t.nf ? 'افتراضي ' + t.nf : 'افتراضي'});
+    } else {
+      list.push({k:'pit', l:'خطوة اللفة (pitch)', u:'سم', d:'15', note:'افتراضي'});
     }
     for (i = 0; i < list.length; i++) {
       x = list[i];
@@ -272,11 +274,20 @@
       var xx = inset + (v.a - 2 * inset) * q / (sW + 1);
       add(xx, inset); add(xx, v.b - inset);
     }
-    var need = Math.round(v.N) - bars.length, nTop, nBot, t3;
+    var need = Math.round(v.N) - bars.length;
+    function spread(count, faceY) {
+      var q3, tries, t4;
+      for (q3 = 1; q3 <= count; q3++) {
+        for (tries = 0; tries < 11; tries++) {
+          t4 = q3 / (count + 1) + (tries === 0 ? 0 : ((tries % 2 ? -1 : 1) * Math.ceil(tries / 2) * 0.035));
+          if (t4 <= 0.01 || t4 >= 0.99) continue;
+          if (addIf(inset + (v.a - 2 * inset) * t4, faceY)) break;
+        }
+      }
+    }
     if (need > 0) {
-      nTop = Math.ceil(need / 2); nBot = need - nTop;
-      for (q = 1; q <= nTop; q++) { t3 = q / (nTop + 1); addIf(inset + (v.a - 2 * inset) * t3, inset); }
-      for (q = 1; q <= nBot; q++) { t3 = q / (nBot + 1); addIf(inset + (v.a - 2 * inset) * t3, v.b - inset); }
+      spread(Math.ceil(need / 2), inset);
+      spread(need - Math.ceil(need / 2), v.b - inset);
     }
     for (j = 0; j < bars.length; j++) {
       h += '<circle cx="' + X(bars[j][0]) + '" cy="' + Y(bars[j][1]) + '" r="' + r + '" fill="#0f1f1a"/>';
@@ -291,7 +302,7 @@
   function calc() {
     var v = readVals(), t = typeNow();
     var a = v.a, b = v.b, c = v.c, d = v.d, q1 = v.q1, q2 = v.q2,
-        N = Math.max(4, Math.round(v.N || 4)), Lc = v.Lc, sp = v.sp,
+        N = Math.max(4, Math.round(v.N || 4)), Lc = v.Lc, sp = v.sp, pit = v.pit,
         nf = Math.max(0, Math.round(v.nf || 0)), nA = Math.ceil(nf / 2), nB = nf - nA,
         sS = Math.max(0, Math.round(v.sS || 0)), sW = Math.max(0, Math.round(v.sW || 0));
     if (!a || !b || !c || !d) { $('sum').innerHTML = '<span>املا الأرقام الأول</span>'; $('steps').innerHTML = ''; $('draw').innerHTML = ''; return; }
@@ -301,39 +312,42 @@
     var kgm = d * d / 162;
     var tp = tiesPos({a:a,b:b,c:c,d:d}, wa, wb, nA, nB);
     var nBars = draw({a:a,b:b,c:c,d:d,N:N,sS:sS,sW:sW}, t, tp);
-    var h = '', len, turns = 0, totalLen = 0, w1 = 0, wTot = 0, nSt = 0, legs = 2;
+    var h = '', len = 0, turns = 0, totalLen = 0, w1 = 0, wTot = 0, nSt = 0, legs = 2;
     var qstep = step('القفالين', 'قفال ' + f(q1, 1) + ' + قفال ' + f(q2, 1), f(hq, 1) + ' سم');
     if (t.spiral) {
-      turns = (Lc > 0 && sp > 0) ? Math.round(Lc * 100 / sp) : 0;
-      totalLen = turns * per + hq;
-      w1 = per / 100 * kgm;
+      if (!pit || pit <= 0) { $('sum').innerHTML = '<span>اكتب خطوة اللفة</span>'; $('steps').innerHTML = ''; return; }
+      turns = Math.round(Lc * 100 / pit);
+      var turnLen = Math.sqrt(per * per + pit * pit);
+      totalLen = turns * turnLen + hq;
       wTot = totalLen / 100 * kgm;
-      $('sum').innerHTML = '<span>طول لفة الكانة</span><b>' + f(per, 0) + '<span class="u">سم</span></b>';
+      $('sum').innerHTML = '<span>إجمالي حديد الكانة</span><b>' + f(totalLen, 0) + '<span class="u">سم</span></b>';
       h += step('محيط اللفة', '2 × (' + f(wa, 1) + ' + ' + f(wb, 1) + ')', f(per, 1) + ' سم');
-      h += step('عدد اللفات', 'ارتفاع العمود ÷ مسافة اللفات = ' + f(Lc * 100, 0) + ' ÷ ' + f(sp, 0) + ' سم', f(turns, 0) + ' لفة');
+      h += step('خطوة اللفة', 'خانة الخطوة', f(pit, 1) + ' سم');
+      h += step('طول اللفة الواحدة', '√(' + f(per, 1) + '² + ' + f(pit, 1) + '²)', f(turnLen, 1) + ' سم');
+      h += step('عدد اللفات', 'ارتفاع العمود ÷ خطوة اللفة = ' + f(Lc * 100, 0) + ' ÷ ' + f(pit, 0) + ' سم', f(turns, 0) + ' لفة');
       h += qstep;
-      h += step('طول الحديدة الكلي', f(turns, 0) + ' لفة × ' + f(per, 1) + ' + ' + f(hq, 1), f(totalLen, 0) + ' سم = ' + f(totalLen / 100, 2) + ' م', true);
-      h += step('وزن الكانة', f(per / 100, 2) + ' م × ' + f(kgm, 3) + ' كجم/م', f(w1, 2) + ' كجم للفة — ' + f(wTot, 1) + ' كجم للعمود');
+      h += step('إجمالي حديد الكانة', f(turns, 0) + ' لفة × ' + f(turnLen, 1) + ' + ' + f(hq, 1), f(totalLen, 0) + ' سم = ' + f(totalLen / 100, 2) + ' م', true);
+      h += step('وزن الحديد', f(totalLen / 100, 2) + ' م × ' + f(kgm, 3) + ' كجم/م', f(wTot, 1) + ' كجم');
     } else {
-      var tieA = nA * (wa + hq), tieB = nB * (wb + hq);
-      len = per + hq + tieA + tieB;
+      var lenOut = per + hq, tieA = nA * (wa + hq), tieB = nB * (wb + hq), tieAll = tieA + tieB;
+      len = lenOut + tieAll;
       legs = 2 + 2 * (nA + nB);
       w1 = len / 100 * kgm;
       nSt = (Lc > 0 && sp > 0) ? Math.floor(Lc * 100 / sp) + 1 : 0;
       totalLen = nSt * len; wTot = nSt * w1;
-      $('sum').innerHTML = '<span>طول حديدة الكانة</span><b>' + f(len, 0) + '<span class="u">سم</span></b>';
-      h += step('الكانة الخارجية', '2 × (' + f(wa, 1) + ' + ' + f(wb, 1) + ')', f(per, 1) + ' سم');
+      $('sum').innerHTML = '<span>إجمالي حديد الكانة</span><b>' + f(len, 0) + '<span class="u">سم</span></b>';
+      h += step('الكانة الخارجية — قطعة واحدة', '2 × (' + f(wa, 1) + ' + ' + f(wb, 1) + ') + ' + f(hq, 1), f(lenOut, 1) + ' سم');
       h += qstep;
       h += step('عدد الفروع', f(nf, 0) + ' فرع = ' + f(nA, 0) + ' على العرض + ' + f(nB, 0) + ' على الطول → ' + f((nA + 1) * (nB + 1), 0) + ' بيت', f(legs, 0) + ' فرع');
-      if (nA) h += step('فروع على العرض (' + nA + ')', nA + ' × (' + f(wa, 1) + ' + ' + f(hq, 1) + ') = ' + nA + ' × ' + f(wa + hq, 1), f(tieA, 1) + ' سم');
-      if (nB) h += step('فروع على الطول (' + nB + ')', nB + ' × (' + f(wb, 1) + ' + ' + f(hq, 1) + ') = ' + nB + ' × ' + f(wb + hq, 1), f(tieB, 1) + ' سم');
-      h += step('طول الحديدة', f(per, 1) + ' + ' + f(hq, 1) + (nA ? ' + ' + f(tieA, 1) : '') + (nB ? ' + ' + f(tieB, 1) : ''),
+      if (nA) h += step('فروع على العرض — ' + nA + ' قطعة', nA + ' × (' + f(wa, 1) + ' + ' + f(hq, 1) + ') = ' + nA + ' × ' + f(wa + hq, 1), f(tieA, 1) + ' سم');
+      if (nB) h += step('فروع على الطول — ' + nB + ' قطعة', nB + ' × (' + f(wb, 1) + ' + ' + f(hq, 1) + ') = ' + nB + ' × ' + f(wb + hq, 1), f(tieB, 1) + ' سم');
+      h += step('إجمالي حديد الكانة الواحدة', 'الكانة الخارجية ' + f(lenOut, 1) + ' + الفروع ' + f(tieAll, 1),
         f(len, 1) + ' سم = ' + f(len / 100, 2) + ' م', true);
-      h += step('وزن الكانة', '(' + f(d, 0) + '² ÷ 162) × ' + f(len / 100, 2) + ' م = ' + f(kgm, 3) + ' كجم/م × ' + f(len / 100, 2), f(w1, 2) + ' كجم');
+      h += step('وزن حديد الكانة الواحدة', '(' + f(d, 0) + '² ÷ 162) × ' + f(len / 100, 2) + ' م = ' + f(kgm, 3) + ' كجم/م × ' + f(len / 100, 2), f(w1, 2) + ' كجم');
       h += step('عدد الفروع في النصف', '2 (جوانب الكانة) + 2 × (' + nA + ' + ' + nB + ')', f(legs, 0) + ' فرع');
       if (nSt) {
         h += step('عدد الكانات', '(' + f(Lc, 2) + ' م ÷ ' + f(sp, 1) + ' سم) + 1', f(nSt, 0) + ' كانة');
-        h += step('إجمالي الكانات', f(nSt, 0) + ' × ' + f(len / 100, 2) + ' م', f(totalLen / 100, 2) + ' م — ' + f(wTot, 1) + ' كجم');
+        h += step('إجمالي حديد الكانات للعمود', f(nSt, 0) + ' كانة × ' + f(len / 100, 2) + ' م', f(totalLen / 100, 2) + ' م — ' + f(wTot, 1) + ' كجم', true);
       }
     }
     var brBars = 2 * (nA + nB), fixed = 4 + brBars + 2 * sS + 2 * sW, left = Math.round(N) - fixed;
@@ -341,7 +355,8 @@
       f(nBars, 0) + ' سيخ');
     if (nBars < N) h += '<p class="note" style="color:#b3261e">الرسمة فيها ' + nBars + ' سيخ — أقل من ' + f(N, 0) + '. قلّل «أسياخ في الجنب» أو «في الوش» أو زوّد عدد الأسياخ.</p>';
     else if (nBars > N) h += '<p class="note" style="color:#b3261e">الرسمة فيها ' + nBars + ' سيخ — أكتر من ' + f(N, 0) + '. قلّل فروع أو زوّد عدد الأسياخ.</p>';
-    h += '<p class="note">' + t.k + ': ' + t.note + '.</p>';
+    h += '<p class="note">إجمالي حديد الكانة = مجموع أطوال القطع (الكانة الخارجية + الفروع) — مش طول حديدة واحدة.</p>';
+    h += '<p class="note">' + t.k + ': ' + t.note + '. الغطاء والقفالين أرقام افتراضية معدّلة، راجعها على الرسومات قبل القص.</p>';
     $('steps').innerHTML = h;
   }
   renderTypes();
